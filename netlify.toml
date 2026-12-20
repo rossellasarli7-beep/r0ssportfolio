@@ -1,0 +1,21 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[[redirects]]
+  from = "/contatti"
+  to = "/contact"
+  status = 301
+
+[[redirects]]
+  from = "/contatti.html"
+  to = "/contact"
+  status = 301
+
+[[redirects]]
+  from = "/modifica"
+  to = "/?edit"
+  status = 302

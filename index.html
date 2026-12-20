@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfolio</title>
+<meta name="description" content="Photography portfolio and contact information for Rossella Sarli.">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="/editorial.css" rel="stylesheet">
+<style>
+html{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px);scroll-padding-top:env(safe-area-inset-top,0px)}
+.tb{display:flex;gap:8px}
+.tb button{display:grid;place-items:center;width:44px;height:44px;flex:none;background:none;border:0;color:var(--ink);cursor:pointer;padding:0}
+.tb button:hover:not(:disabled),.tb button[aria-pressed="true"]{background:var(--paper)}
+.tb button:disabled{opacity:.3;cursor:default}
+.tb .ed{display:none}.editing .tb .ed{display:grid}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+main{padding-bottom:clamp(32px,6vw,80px)}
+.intro-copy{padding:clamp(16px,3vw,28px);color:var(--mute);font-size:clamp(16px,2vw,18px);line-height:1.65;overflow-wrap:anywhere}
+.intro-copy p{max-width:64ch;margin:0}
+.intro-copy p+p{margin-top:1em}
+.portfolio-head{display:flex;align-items:end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.portfolio-actions{display:flex;align-items:center;gap:clamp(16px,3vw,36px)}
+.portfolio-actions a{display:inline-flex;align-items:center;min-height:44px}
+.portfolio-subtitle{margin:clamp(10px,1.6vw,18px) 0 0;color:var(--ink);font:700 clamp(1.2rem,2.5vw,1.85rem)/1.2 var(--display);text-wrap:balance}
+.portfolio-arrangement{margin:6px 0 0;color:var(--mute);font-size:.875rem;line-height:1.5}
+/* Photos can be enlarged but not saved via drag, long-press or right-click */
+.plates img,.viewer-media img,.portrait-zoom img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.page-select{min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.page-select:hover{background:var(--paper)}
+.plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:clamp(12px,2.4vw,32px);padding:clamp(12px,3vw,40px);border:1px solid var(--rule)}
+.wip{grid-column:1/-1;padding:clamp(40px,8vw,96px) 16px;text-align:center;color:var(--mute);font-size:clamp(16px,2vw,18px);line-height:1.6}
+.wip p{margin:0 auto;max-width:42ch}
+.wip .wip-title{margin-bottom:.4em;color:var(--ink);font:italic 700 clamp(1.5rem,3.6vw,2.4rem)/1.15 var(--display)}
+.catalogue{margin-top:12px;border-block:1px solid var(--rule)}
+.catalogue summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(10px,3vw,32px);min-height:56px;padding:10px clamp(12px,3vw,40px);list-style:none;cursor:pointer}
+.catalogue summary::-webkit-details-marker{display:none}
+.catalogue summary:hover,.catalogue[open] summary{background:var(--paper)}
+.catalogue summary::after{content:"";width:8px;height:8px;border:solid var(--ink);border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg);margin-inline:4px}
+.catalogue[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.folio,.catalogue-fields dt,.note-form label{font:600 .72rem/1.4 var(--text);letter-spacing:.13em;text-transform:uppercase}
+.folio{font-variant-numeric:tabular-nums}
+.catalogue-title{font:700 clamp(1.12rem,2.3vw,1.45rem)/1.2 var(--display)}
+.catalogue-body{padding:clamp(16px,3vw,32px) clamp(12px,3vw,40px);border-top:1px solid var(--rule)}
+.catalogue-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px clamp(12px,3vw,32px);max-width:60ch;margin:0}
+.catalogue-fields dd{margin:4px 0 0;overflow-wrap:anywhere}
+.catalogue-memory{grid-column:1/-1}
+.catalogue-memory dd{white-space:pre-wrap;font:400 1rem/1.65 var(--text)}
+.catalogue-action{min-height:44px;margin-top:12px;padding:0;border:0;background:transparent;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+.catalogue-action:first-child{margin-top:0}
+.plate{margin:0;position:relative;perspective:1400px}
+.card{position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,.2,.2,1)}
+.plate.on .card{transform:rotateY(180deg)}
+.face{margin:0;padding:0;border:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden;color:#fff;font:inherit;text-align:inherit}
+.front{border:clamp(8px,1.4vw,20px) solid var(--ink);background:var(--rule)}
+button.face{cursor:zoom-in;display:block;width:100%}
+button.face:focus-visible,.back:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.caption-toggle{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+.plate.on + .frame-details .caption-toggle{visibility:hidden}
+.frame-index{display:flex;align-items:center;gap:8px;margin:0 0 7px;color:var(--ink);font:600 .7rem/1.4 var(--text);letter-spacing:.12em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.frame-index::after{content:"";flex:1;height:5px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 5px)}
+.frame-details{padding:8px 0 0;overflow-wrap:anywhere}
+.frame-details:empty{display:none}
+.frame-medium{margin:0 0 2px;font:600 .67rem/1.4 var(--text);letter-spacing:.12em;text-transform:uppercase}
+.frame-camera,.frame-film{margin:0;font:400 .875rem/1.45 var(--text)}
+.frame-film span{font-weight:600}
+.frame-details .caption-toggle{padding-inline:0}
+.back{position:absolute;inset:0;transform:rotateY(180deg);background:var(--paper);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:clamp(18px,8%,40px)}
+.back p{margin:0;max-width:36ch;text-align:center;font:400 16px/1.55 var(--text);white-space:pre-wrap;overflow:auto;max-height:75%}
+.tools{z-index:2}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+.face svg.a,.face img{display:block;width:100%;height:auto}
+.face svg.a{aspect-ratio:4/3;filter:grayscale(1)}
+.tools{position:absolute;inset:auto 10px 10px auto;display:flex;gap:6px}
+.tools button{width:40px;height:40px;display:grid;place-items:center;border:0;cursor:pointer;background:var(--paper);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+dialog{max-width:min(460px,90vw);width:100%;padding:0;border:0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+dialog textarea{display:block;width:100%;min-height:150px;margin:0;padding:22px 48px 22px 22px;resize:vertical;background:transparent;color:#fff;border:0;outline-offset:-3px;font:400 17px/1.55 var(--text)}
+dialog textarea::placeholder{color:var(--ink);font-style:italic}
+dialog .x{position:absolute;top:8px;right:8px;width:32px;height:32px;display:grid;place-items:center;background:none;border:0;color:#fff;cursor:pointer;opacity:.7}dialog .x:hover,dialog .x:focus-visible{opacity:1}
+#note-dialog,#capture-dialog{max-width:min(520px,92vw);max-height:90dvh;border:1px solid var(--rule)}
+.note-form{padding:clamp(18px,4vw,32px)}
+.note-form h2{margin:6px 0 18px;font:700 clamp(1.65rem,4vw,2.3rem)/1.1 var(--display)}
+.note-form fieldset{min-width:0;margin:0;padding:0;border:0;display:grid;gap:12px}
+.note-form label{display:grid;gap:5px}
+.note-form input,.note-form textarea,.note-form select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--rule);border-radius:0;background:var(--paper);color:var(--ink);font:400 1rem/1.5 var(--text)}
+.note-form label[hidden]{display:none}
+.capture-camera{margin:0;font:400 .95rem/1.5 var(--text)}
+.note-form textarea{min-height:100px}
+.note-form textarea::placeholder{color:inherit;opacity:.75}
+.note-actions{display:flex;flex-wrap:wrap;gap:8px}
+.note-actions button{min-height:44px;padding:0 14px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:600 .9rem var(--text);cursor:pointer}
+.note-actions button[type="submit"]{background:var(--ink);color:var(--bg)}
+.note-actions button:disabled{opacity:.6;cursor:wait}
+.note-error{margin:0;font-size:.875rem}
+.note-error:empty{display:none}
+@media (max-width:700px){.plates{grid-template-columns:repeat(2,minmax(0,1fr))}.face svg.a{aspect-ratio:4/5}.tools{inset:auto 4px 4px;justify-content:center;gap:2px}.tools button{width:32px;height:36px}}
+.side{display:flex;align-items:center;gap:clamp(10px,2vw,18px);flex-wrap:wrap}
+.me{display:flex;align-items:center;gap:10px}
+.me button,.portrait-zoom{min-height:44px;background:none;border:0;padding:0;color:var(--ink);font:inherit;cursor:pointer}
+.me #open-bio:hover{text-decoration:underline}
+.me .portrait-zoom,.portrait-zoom{cursor:zoom-in;border-radius:50%;flex:none}
+.portrait-zoom img{display:block;aspect-ratio:1;object-fit:cover;object-position:47% center;border-radius:50%;border:2px solid var(--ink)}
+.me img{width:56px;height:56px;transition:transform .2s ease}
+.me .portrait-zoom:hover img{transform:scale(1.06)}
+dialog#bio{max-width:min(760px,92vw);max-height:88vh;overflow:auto}
+.bio-head{display:flex;align-items:center;gap:20px;padding:28px 56px 0 28px}
+.bio-head img{width:clamp(110px,22vw,160px)}
+.bio-head h2{margin:0;font:700 clamp(1.75rem,4vw,3rem)/1.1 var(--display)}
+.bio-head p{margin:.4em 0 0;color:var(--accent);font-style:italic}
+#photo-viewer{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#111;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#photo-viewer[open]{display:grid;grid-template-rows:44px minmax(0,1fr);gap:8px}
+#photo-viewer .x{position:static;justify-self:end;width:44px;height:44px;opacity:1}
+#photo-viewer .x:hover{background:var(--paper)}
+.viewer-media{min-width:0;min-height:0}
+.viewer-media img,.viewer-media svg{display:block;width:100%;height:100%;object-fit:contain}
+.viewer-media svg{filter:grayscale(1)}
+html:has(#photo-viewer[open]){overflow:hidden}
+@media (max-width:520px){.bio-head{flex-direction:column;align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){.me img{transition:none}}
+.tb .logout{width:auto;padding:0 10px;font:inherit;text-decoration:underline;text-underline-offset:.25em}
+.tb .logout[hidden],.tb #edit[hidden]{display:none}
+.brand{user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.local-banner{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:0 0 16px;padding:14px 18px;border:1px solid var(--accent);background:var(--paper)}
+.local-banner[hidden]{display:none}
+.local-banner button,.auth-submit{min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px/1 var(--text);cursor:pointer}
+.local-banner button:disabled,.auth-submit:disabled{opacity:.5;cursor:progress}
+dialog#auth{max-width:min(420px,92vw)}
+.auth-body{padding:28px}
+.auth-body h2{margin:0 40px 8px 0;font:700 clamp(1.6rem,4vw,2.2rem)/1.1 var(--display)}
+.auth-note{margin:0 0 18px;color:var(--mute);line-height:1.5}
+.auth-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.auth-error{margin:0 0 14px;min-height:1.2em;color:var(--accent)}
+.auth-error:empty{display:none}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:min(92vw,480px);padding:12px 18px;background:var(--ink);color:var(--bg);font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-row">
+  <span class="brand" role="img" aria-label="Rossella Sarli">RS</span>
+  <div class="side">
+  <div class="me">
+    <button class="portrait-zoom" aria-haspopup="dialog" aria-label="Enlarge portrait of Rossella"><img src="images/rossella.webp" alt="Portrait of Rossella" width="56" height="56"></button>
+    <button id="open-bio" aria-haspopup="dialog">About me</button>
+  </div>
+  <div class="tb">
+    <button class="ed" id="add" aria-label="Add page"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="ed" id="del" aria-label="Delete last page"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button class="ed" id="multi" aria-label="Upload multiple photos"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></button>
+    <button class="logout" id="logout" hidden>Log out</button>
+    <button id="edit" aria-pressed="false" aria-label="Edit portfolio" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 7l3 3"/></svg></button>
+  </div>
+  </div>
+  </div>
+</header>
+<main>
+  <section aria-labelledby="archive-label">
+    <div class="editorial-intro portfolio-head">
+      <div class="portfolio-title">
+        <h1 class="editorial-title" id="archive-label">Portfolio</h1>
+        <p class="portfolio-subtitle">What time leaves in the frame.</p>
+        <p class="portfolio-arrangement">Analog and digital shots</p>
+        <p class="portfolio-arrangement">Grouped by period across different cities.</p>
+      </div>
+      <div class="portfolio-actions">
+        <a href="/contact">Contact</a>
+        <nav aria-label="Portfolio pages">
+          <select class="page-select" id="page-select" aria-label="Portfolio page"></select>
+        </nav>
+      </div>
+    </div>
+    <div class="local-banner" id="local-banner" hidden><span></span><button type="button" id="local-upload">Save them online</button></div>
+    <div class="plates" id="plates"></div>
+    <div id="page-catalogue"></div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-copyright">© 2026 Rossella Sarli. All rights reserved.</p>
+    <p>Photographs, texts, and other materials owned by Rossella Sarli may not be reproduced or distributed without prior written permission, except as permitted by law. Rights in third-party materials remain with their respective holders. For licensing or permissions, <a href="/contact#contact-details">contact Rossella Sarli</a>.</p>
+  </div>
+</footer>
+<dialog id="bio" aria-labelledby="bio-title">
+  <button class="x" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="bio-head"><button class="portrait-zoom" aria-haspopup="dialog" aria-label="Enlarge portrait of Rossella"><img src="images/rossella.webp" alt="Portrait of Rossella"></button><div><h2 id="bio-title">Rossella</h2><p>About me</p></div></div>
+  <div class="intro-copy">
+    <p>My name is Rossella, I am 30 years old and originally from Basilicata, Southern Italy. My academic background is rooted in art history, with studies pursued primarily at the Universities of Bologna and Rome.</p>
+    <p>I have a deep passion for the many forms of artistic expression, with a particular interest in the seventh art — cinema — as well as performing arts, contemporary art and video art.</p>
+    <p>Over the years, I have lived and gained experience in several Italian cities, including Parma, Bologna, Rome and Trento. These different cultural environments have contributed to shaping my perspective and enriching my artistic sensibility.</p>
+    <p>I’m involved in community associations and take part in cultural projects.</p>
+  </div>
+</dialog>
+<dialog id="photo-viewer" aria-label="Enlarged image">
+  <button class="x" aria-label="Close enlarged image" autofocus><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="viewer-media"></div>
+</dialog>
+<dialog id="dlg"></dialog>
+<dialog id="capture-dialog" aria-labelledby="capture-title">
+  <form class="note-form" id="capture-form">
+    <span class="folio" id="capture-frame"></span>
+    <h2 id="capture-title">Technical details</h2>
+    <fieldset>
+      <label>Medium<select name="medium" autofocus>
+        <option value="">Not specified</option>
+        <option value="analog">Analog</option>
+        <option value="digital">Digital</option>
+      </select></label>
+      <p class="capture-camera" id="capture-kodak" hidden></p>
+      <label hidden>Film stock<input name="film" maxlength="120" placeholder="e.g. Kodak Gold 200 · ISO 200"></label>
+      <label hidden>Camera<select name="camera">
+        <option value="">Choose a camera</option>
+        <option value="iphone-15">iPhone 15</option>
+        <option value="canon-eos-2000d">Canon EOS 2000D</option>
+      </select></label>
+      <p class="note-error" id="capture-error" role="alert"></p>
+      <div class="note-actions">
+        <button type="submit">Save details</button>
+        <button id="capture-cancel" type="button">Cancel</button>
+      </div>
+    </fieldset>
+  </form>
+</dialog>
+<dialog id="note-dialog" aria-labelledby="note-title">
+  <form class="note-form" id="note-form">
+    <span class="folio" id="note-folio"></span>
+    <h2 id="note-title">Catalogue note</h2>
+    <fieldset>
+      <label>Place<input name="place" maxlength="120" placeholder="e.g. Bologna, Italy" autofocus></label>
+      <label>Date<input name="date" maxlength="80" placeholder="e.g. October 2024"></label>
+      <label>Memory<textarea name="memory" maxlength="600" rows="3" placeholder="A detail you want to remember…"></textarea></label>
+      <p class="note-error" id="note-error" role="alert"></p>
+      <div class="note-actions">
+        <button type="submit">Save note</button>
+        <button type="button" id="note-cancel">Cancel</button>
+      </div>
+    </fieldset>
+  </form>
+</dialog>
+<dialog id="auth" aria-labelledby="auth-title">
+  <button class="x" type="button" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="auth-body"></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file" accept="image/*" hidden>
+<script type="module" src="/auth.js"></script>
+<script type="module">
+const per=6,initialPages=40,LOCAL_KEY="rossella-pics-v1",$=id=>document.getElementById(id);
+let S={pages:initialPages,imgs:{},desc:{},catalogue:{},capture:{},link:{}},edit=false,pick=0,multi=false,editor=false,user=null,loaded=false;
+const A=await new Promise(res=>window.PortfolioAuth?res(window.PortfolioAuth):addEventListener("portfolio-auth-ready",()=>res(window.PortfolioAuth),{once:true}));
+
+/* ---------- feedback ---------- */
+let toastTimer;
+function toast(msg,sticky){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);if(!sticky)toastTimer=setTimeout(()=>t.classList.remove("on"),3200)}
+
+/* ---------- server API ---------- */
+async function api(path,opts={}){
+  const headers={...(opts.headers||{})};
+  const tk=await A.token();if(tk)headers.authorization="Bearer "+tk;
+  const res=await fetch("/api/"+path,{...opts,headers});
+  if(!res.ok){let m="Could not save the change. Please try again.";if(res.status==403)m="Your session has expired: log in again to edit.";if(res.status==413)m="That image is too large.";throw new Error(m)}
+  return res.json();
+}
+async function load(){
+  try{const d=await fetch("/api/portfolio",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()});S.pages=d.pages;S.imgs=d.imgs||{};S.desc=d.desc||{};S.catalogue=d.catalogue||{};S.capture=d.capture||{};loaded=true}
+  catch(e){toast("Could not load the portfolio. Check your connection.")}
+}
+const savePages=pages=>api("pages",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({pages})});
+let changingPages=false;
+
+const P=[["#e9d3c0","#7a1a2e","#c9885a","#2a0710"],["#2a0710","#8c2438","#d9a77a","#f1dcc6"],["#f1dcc6","#b8707a","#6e1626","#d9a066"],["#3a0912","#e2b980","#9b2c41","#1c0409"],["#e8c9b0","#a8455a","#5a1222","#d8a96a"],["#d8b8a6","#6e1626","#2a0710","#e2b980"],["#220509","#7a1a2e","#c97a7e","#f0d2a8"],["#f0d9c4","#5a1222","#b8505f","#2a0710"],["#c98a8e","#e2b980","#4a0f1c","#f6e6d2"]];
+const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
+function art(i){const r=rng(i*97+11),p=P[i%9],k=i%3;let o=`<rect width="300" height="400" fill="${p[0]}"/>`;
+if(k==0){for(let j=0;j<6;j++)o+=`<circle cx="${150+(r()-.5)*40}" cy="${190+j*6}" r="${120-j*19}" fill="${p[1+j%3]}" opacity="${.35+j*.1}"/>`;o+=`<rect y="${250+r()*40|0}" width="300" height="150" fill="${p[3]}" opacity=".92"/>`}
+else if(k==1){let y=0;for(let j=0;j<7;j++){const h=30+r()*60;o+=`<rect y="${y}" width="300" height="${h}" fill="${p[1+j%3]}" opacity="${.5+r()*.5}"/>`;y+=h*.8}o+=`<circle cx="${80+r()*140}" cy="${100+r()*120}" r="${34+r()*20}" fill="${p[0]}"/>`}
+else{for(let j=0;j<7;j++)o+=`<rect x="${r()*200|0}" y="${r()*280|0}" width="${60+r()*130|0}" height="${60+r()*150|0}" fill="${p[1+j%3]}" opacity=".78"/>`;o+=`<line x1="${30+r()*60}" y1="0" x2="${200+r()*70}" y2="400" stroke="${p[0]}" stroke-width="2"/>`}
+return `<svg class="a" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${o}</svg>`}
+const pg=()=>{const m=location.hash.match(/^#(?:page|pagina)-(\d+)$/);return Math.min(Math.max(m?+m[1]:1,1),S.pages)};
+const ic={txt:'<svg class="i" viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h9M5 18h6"/></svg>',cam:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>',x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+const has=i=>!!(S.desc[i]||'').trim();
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const back=i=>has(i)?`<div class="face back" tabindex="0" role="button" aria-label="Back to photo"><p>${esc(S.desc[i].trim())}</p></div>`:'';
+
+/* ---------- captions ---------- */
+function openD(i){const D=$("dlg"),d=S.desc[i]||'';D.innerHTML=`<button class="x" aria-label="Close">${ic.x}</button><textarea aria-label="Photo caption" placeholder="Write a caption…">${esc(d)}</textarea>`;
+let timer,pending=null;
+const flush=()=>{clearTimeout(timer);if(pending===null)return;const v=pending;pending=null;api("captions/"+i,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({caption:v})}).then(()=>toast("Caption saved")).catch(e=>toast(e.message))};
+D.querySelector('.x').onclick=()=>D.close();const ta=D.querySelector('textarea');
+ta.oninput=()=>{const v=ta.value;if(v.trim())S.desc[i]=v;else delete S.desc[i];pending=v;clearTimeout(timer);timer=setTimeout(flush,700)};
+D.addEventListener("close",flush,{once:true});D.showModal();ta.focus()}
+
+const folio=page=>`Folio ${String(page).padStart(2,"0")}`;
+const noteDialog=$("note-dialog"),noteForm=$("note-form"),noteFields=noteForm.querySelector("fieldset"),noteError=$("note-error");
+const noteLabels={place:"Place",date:"Date",memory:"Memory"};
+let notePage;
+function renderCatalogue(page){
+  const section=$("page-catalogue"),note=S.catalogue[page];
+  const expanded=section.firstElementChild?.open&&section.firstElementChild.dataset.page===String(page);
+  if(!note&&!edit){section.replaceChildren();return}
+  const entries=Object.entries(noteLabels).filter(([key])=>note?.[key]).map(([key,label])=>`<div${key==="memory"?' class="catalogue-memory"':''}><dt>${label}</dt><dd>${esc(note[key])}</dd></div>`).join("");
+  section.innerHTML=`<details class="catalogue" data-page="${page}"${expanded?" open":""}>
+    <summary><span class="folio">${folio(page)}</span><span class="catalogue-title">Catalogue note</span></summary>
+    <div class="catalogue-body">${entries?`<dl class="catalogue-fields">${entries}</dl>`:""}${edit?`<button class="catalogue-action" type="button" aria-haspopup="dialog">${note?"Edit note":"Add note"}</button>`:""}</div>
+  </details>`;
+  const action=section.querySelector(".catalogue-action");
+  if(action)action.onclick=()=>{
+    notePage=page;
+    $("note-folio").textContent=folio(page);
+    noteError.textContent="";
+    for(const key of Object.keys(noteLabels))noteForm.elements.namedItem(key).value=note?.[key]||"";
+    noteDialog.showModal();
+  };
+}
+$("note-cancel").onclick=()=>noteDialog.close();
+noteDialog.oncancel=event=>{if(noteFields.disabled)event.preventDefault()};
+noteForm.onsubmit=async event=>{
+  event.preventDefault();
+  if(noteFields.disabled)return;
+  const page=notePage,values=Object.fromEntries(new FormData(noteForm));
+  noteError.textContent="";
+  noteFields.disabled=true;
+  try{
+    const {note}=await api("page-notes/"+page,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(values)});
+    if(note)S.catalogue[page]=note;else delete S.catalogue[page];
+    noteDialog.close();
+    renderCatalogue(pg());
+    $("page-catalogue").querySelector(".catalogue-action")?.focus({preventScroll:true});
+    toast(note?"Catalogue note saved":"Catalogue note cleared");
+  }catch(error){noteError.textContent=error.message}
+  finally{noteFields.disabled=false}
+};
+
+const frameCode=slot=>`F${String(Math.floor(slot/per)+1).padStart(2,"0")}.${String(slot%per+1).padStart(2,"0")}`;
+const kodak="kodak-ultra-f9",cameraNames={[kodak]:"Kodak Ultra F9","iphone-15":"iPhone 15","canon-eos-2000d":"Canon EOS 2000D"};
+const captureDialog=$("capture-dialog"),captureForm=$("capture-form"),captureFields=captureForm.querySelector("fieldset");
+const mediumInput=captureForm.elements.namedItem("medium"),cameraInput=captureForm.elements.namedItem("camera"),filmInput=captureForm.elements.namedItem("film");
+const captureError=$("capture-error");
+let captureSlot;
+$("capture-kodak").textContent=`Camera: ${cameraNames[kodak]}`;
+function syncCaptureFields(){
+  const analog=mediumInput.value==="analog",digital=mediumInput.value==="digital";
+  $("capture-kodak").hidden=!analog;
+  filmInput.required=analog;
+  filmInput.closest("label").hidden=filmInput.disabled=!analog;
+  cameraInput.required=digital;
+  cameraInput.closest("label").hidden=cameraInput.disabled=!digital;
+}
+function openCapture(slot){
+  const details=S.capture[slot];
+  captureSlot=slot;
+  $("capture-frame").textContent=`Frame ${frameCode(slot)}`;
+  mediumInput.value=details?.camera===kodak?"analog":details?.camera?"digital":"";
+  cameraInput.value=mediumInput.value==="digital"?details.camera:"";
+  filmInput.value=details?.film||"";
+  captureError.textContent="";
+  syncCaptureFields();
+  captureDialog.showModal();
+}
+mediumInput.onchange=syncCaptureFields;
+$("capture-cancel").onclick=()=>captureDialog.close();
+captureDialog.oncancel=event=>{if(captureFields.disabled)event.preventDefault()};
+captureForm.onsubmit=async event=>{
+  event.preventDefault();
+  if(captureFields.disabled)return;
+  const slot=captureSlot,analog=mediumInput.value==="analog",film=analog?filmInput.value.trim():null;
+  if(analog&&!film){captureError.textContent="Enter the film stock.";filmInput.focus();return}
+  const camera=analog?kodak:mediumInput.value==="digital"?cameraInput.value:null;
+  captureFields.disabled=true;
+  captureError.textContent="";
+  try{
+    const {capture}=await api(`capture/${slot}`,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({camera,film})});
+    if(capture)S.capture[slot]=capture;else delete S.capture[slot];
+    captureDialog.close();
+    render();
+    $("plates").querySelector(`[data-i="${slot}"] [data-a="capture"]`)?.focus({preventScroll:true});
+    toast("Technical details saved");
+  }catch(error){captureError.textContent=error.message}
+  finally{captureFields.disabled=false}
+};
+
+function renderFrame(slot){
+  const image=S.imgs[slot],details=S.capture[slot],code=frameCode(slot);
+  const technical=details?`<p class="frame-medium">${details.camera===kodak?"Analog":"Digital"}</p><p class="frame-camera">${cameraNames[details.camera]}</p>${details.film?`<p class="frame-film"><span>Film:</span> ${esc(details.film)}</p>`:""}`:"";
+  const action=edit&&image?`<button class="caption-toggle" data-a="capture" aria-haspopup="dialog" aria-label="${details?"Edit":"Add"} technical details for frame ${code}">${details?"Edit details":"Add details"}</button>`:!edit&&has(slot)?`<button class="caption-toggle" data-a="flip" aria-label="Read the caption for frame ${code}">Caption</button>`:"";
+  return `<div class="cell" data-i="${slot}"><p class="frame-index">Frame ${code}</p>
+    <figure class="plate"><div class="card"><button class="face front" data-a="zoom" aria-haspopup="dialog" aria-label="Enlarge ${image?"frame":"illustration"} ${code}">${image?`<img src="${esc(image)}" alt="" loading="lazy" draggable="false">`:art(slot)}</button>${back(slot)}</div>${edit?`<div class="tools"><button data-a="desc" aria-label="Edit caption">${ic.txt}</button><button data-a="pick" aria-label="${image?"Replace":"Upload"} photo">${ic.cam}</button>${image?`<button data-a="clear" aria-label="Remove photo">${ic.x}</button>`:""}</div>`:""}</figure>
+    <div class="frame-details">${technical}${action}</div></div>`;
+}
+
+function render(){const n=pg();let h="";
+for(let slot=(n-1)*per;slot<n*per;slot++)if(edit||S.imgs[slot])h+=renderFrame(slot);
+if(!h)h=loaded?`<div class="wip" role="status"><p class="wip-title">Work in progress</p><p>This page is still being curated. New photographs are coming soon.</p></div>`:"";
+$("plates").innerHTML=h;document.querySelectorAll(".back").forEach(b=>b.inert=true);renderCatalogue(n);
+const selector=$("page-select");
+if(selector.options.length!==S.pages)selector.innerHTML=Array.from({length:S.pages},(_,i)=>`<option value="${i+1}">Page ${i+1}</option>`).join("");
+selector.value=n;$("add").disabled=changingPages;$("del").disabled=changingPages||S.pages==1;
+document.body.classList.toggle("editing",edit);$("edit").setAttribute("aria-pressed",edit);
+$("edit").setAttribute("aria-label",editor?(edit?"Finish editing":"Edit portfolio"):"Log in to edit");
+$("edit").hidden=!editor;$("logout").hidden=!editor;renderLocalBanner()}
+
+/* ---------- uploads ---------- */
+// Resize on the device (keeps uploads fast from a phone) while staying sharp when enlarged on a desktop.
+const toBlob=src=>new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b),"image/jpeg",.86)};im.onerror=()=>res(null);im.src=src});
+const rd=async f=>{const u=URL.createObjectURL(f);try{return await toBlob(u)}finally{URL.revokeObjectURL(u)}};
+async function upload(i,blob){const {img}=await api("photos/"+i,{method:"PUT",headers:{"content-type":"image/jpeg"},body:blob});S.imgs[i]=img;delete S.capture[i];while(i>=S.pages*per)S.pages++}
+$("file").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;
+let i=multi?(pg()-1)*per:pick,done=0;
+for(const f of fs){toast(`Uploading photo ${done+1} of ${fs.length}…`,true);const b=await rd(f);if(!b){toast("One file could not be read as an image.");continue}
+  try{await upload(i++,b);done++;render()}catch(err){toast(err.message);return}}
+toast(done==1?"Photo saved":`${done} photos saved`);render()};
+
+/* ---------- photos saved only in this browser (before online saving) ---------- */
+function localData(){try{const d=JSON.parse(localStorage.getItem(LOCAL_KEY)||"{}");const imgs=d.imgs||{},desc=d.desc||{};const n=Object.keys(imgs).length+Object.keys(desc).filter(k=>(desc[k]||"").trim()).length;return n?{imgs,desc,n,count:Object.keys(imgs).length}:null}catch(e){return null}}
+function renderLocalBanner(){const b=$("local-banner"),d=editor&&localData();b.hidden=!d;if(d)b.querySelector("span").textContent=`This device still has ${d.count} photo${d.count==1?"":"s"}${d.count!=d.n?" and captions":""} saved only in this browser.`}
+$("local-upload").onclick=async()=>{const d=localData();if(!d)return;const btn=$("local-upload");btn.disabled=true;
+  try{let k=0;const slots=Object.keys(d.imgs);
+    for(const s of slots){toast(`Saving photo ${++k} of ${slots.length} online…`,true);const b=await toBlob(d.imgs[s]);if(b)await upload(+s,b)}
+    for(const [s,v] of Object.entries(d.desc))if((v||"").trim()){await api("captions/"+s,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({caption:v})});S.desc[s]=v}
+    await savePages();localStorage.removeItem(LOCAL_KEY);toast("All photos from this device are now saved online");render()}
+  catch(e){toast(e.message)}finally{btn.disabled=false}};
+
+/* ---------- viewer ---------- */
+const viewer=$("photo-viewer"),viewerMedia=viewer.querySelector(".viewer-media");
+function zoom(trigger){
+  const media=trigger.querySelector("img, svg").cloneNode(true);
+  if(media instanceof HTMLImageElement){
+    media.removeAttribute("width");media.removeAttribute("height");media.removeAttribute("loading");media.draggable=false;
+    if(!media.alt)media.alt=trigger.getAttribute("aria-label").replace(/^Enlarge /,"");
+  }else{media.setAttribute("preserveAspectRatio","xMidYMid meet")}
+  viewerMedia.replaceChildren(media);
+  viewer.showModal();
+}
+viewer.querySelector(".x").onclick=()=>viewer.close();
+/* discourage saving photos: block context menu and dragging on images */
+const noSave=e=>{if(e.target instanceof HTMLImageElement||e.target.closest?.(".plates .face, .viewer-media"))e.preventDefault()};
+document.addEventListener("contextmenu",noSave);document.addEventListener("dragstart",noSave);
+viewer.onclose=()=>{if(!viewer.open)viewerMedia.replaceChildren()};
+document.querySelectorAll(".portrait-zoom").forEach(button=>button.onclick=()=>zoom(button));
+const flip=c=>{const pl=c.querySelector(".plate"),on=pl.classList.toggle("on");const f=pl.querySelector(".front"),bk=pl.querySelector(".back");f.inert=on;bk.inert=!on;(on?bk:f).focus({preventScroll:true})};
+$("plates").onkeydown=e=>{const bk=e.target.closest(".back");if(bk&&e.target==bk&&(e.key=="Enter"||e.key==" ")){e.preventDefault();flip(bk.closest(".cell"))}};
+$("plates").onclick=async e=>{if(e.target.closest(".back a"))return;const bk=e.target.closest(".back");if(bk){flip(bk.closest(".cell"));return}const b=e.target.closest("button");if(!b)return;if(b.dataset.a=="zoom"){zoom(b);return}if(b.dataset.a=="flip"){flip(b.closest(".cell"));return}const i=+b.closest(".cell").dataset.i;
+if(b.dataset.a=="desc"){openD(i);return}
+if(b.dataset.a=="capture"){openCapture(i);return}
+if(b.dataset.a=="pick"){pick=i;multi=false;$("file").multiple=false;$("file").click()}
+else if(b.dataset.a=="clear"){const prev=S.imgs[i],details=S.capture[i];delete S.imgs[i];delete S.capture[i];render();try{await api("photos/"+i,{method:"DELETE"});toast("Photo removed")}catch(err){S.imgs[i]=prev;if(details)S.capture[i]=details;render();toast(err.message)}}};
+$("multi").onclick=()=>{multi=true;$("file").multiple=true;$("file").click()};
+async function changePages(pages){
+  if(changingPages)return;
+  changingPages=true;$("add").disabled=$("del").disabled=true;
+  try{
+    await savePages(pages);
+    const previous=S.pages,current=pg();
+    for(let page=pages+1;page<=previous;page++)delete S.catalogue[page];
+    for(let slot=pages*per;slot<previous*per;slot++){delete S.imgs[slot];delete S.desc[slot];delete S.capture[slot]}
+    S.pages=pages;
+    if(pages>previous||current>pages)location.hash="page-"+pages;
+  }catch(error){toast(error.message)}
+  finally{changingPages=false;render()}
+}
+$("add").onclick=()=>changePages(S.pages+1);
+$("del").onclick=()=>{
+  if(S.pages<2||changingPages)return;
+  const last=S.pages,filled=Array.from({length:per},(_,index)=>(last-1)*per+index).some(slot=>S.imgs[slot]||has(slot));
+  if((filled||S.catalogue[last])&&!confirm(`Delete page ${last}? Its photos, captions and catalogue note will be removed.`))return;
+  changePages(last-1);
+};
+$("dlg").onclose=render;$("dlg").onclick=e=>{if(e.target.id=="dlg")$("dlg").close()};
+$("page-select").onchange=e=>{location.hash="page-"+e.target.value};
+addEventListener("hashchange",()=>{render();window.scrollTo({top:0})});
+const bio=$("bio");$("open-bio").onclick=()=>bio.showModal();bio.querySelector(".x").onclick=()=>bio.close();bio.onclick=e=>{if(e.target==bio)bio.close()};
+
+/* ---------- login ---------- */
+const auth=$("auth"),authBody=auth.querySelector(".auth-body");
+auth.querySelector(".x").onclick=()=>auth.close();auth.onclick=e=>{if(e.target==auth)auth.close()};
+const G='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.7-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>';
+function authMessage(x){if(x instanceof A.MissingIdentityError)return "Login is not available yet on this site.";if(x instanceof A.AuthError){if(x.status==429)return "Too many attempts. Please wait a few minutes and try again.";return x.message||"Something went wrong."}return x?.message||"Something went wrong."}
+async function showLogin(){
+  authBody.innerHTML=`<h2 id="auth-title">Log in</h2><p class="auth-note">Only the owner of this portfolio can add, replace or remove photos and captions.</p><p class="auth-error" role="alert"></p><button class="auth-submit auth-google" type="button">${G}<span>Continue with Google</span></button>`;
+  const err=authBody.querySelector(".auth-error"),btn=authBody.querySelector(".auth-google");
+  if(!auth.open)auth.showModal();btn.focus();
+  btn.onclick=async()=>{err.textContent="";btn.disabled=true;
+    try{const s=await A.getSettings();if(!s?.providers?.google){err.textContent="Google login isn't switched on for this site yet.";btn.disabled=false;return}
+      sessionStorage.setItem("portfolio-return",location.hash);A.oauthLogin("google")}
+    catch(x){err.textContent=authMessage(x);btn.disabled=false}}}
+async function refreshAuth(){user=await A.getUser();editor=false;if(user){try{editor=(await api("me")).editor}catch(e){}}if(!editor)edit=false;render()}
+$("edit").onclick=()=>{if(!editor){showLogin();return}edit=!edit;render()};
+// Hidden owner access: tap the "RS" logo 3 times quickly (phone or computer). Nothing is shown to visitors.
+{let taps=0,tt;document.querySelector(".brand").addEventListener("click",()=>{clearTimeout(tt);if(++taps>=3){taps=0;if(editor){edit=true;render()}else showLogin()}else tt=setTimeout(()=>taps=0,900)})}
+$("logout").onclick=async()=>{try{await A.logout()}catch(e){}user=null;editor=false;edit=false;render();toast("Logged out")};
+
+await load();render();
+let loggedIn=false;
+try{const cb=await A.handleAuthCallback();
+  if(cb){const back=sessionStorage.getItem("portfolio-return")||"";sessionStorage.removeItem("portfolio-return");history.replaceState(null,"",location.pathname+(/^#(page|pagina)-\d+$/.test(back)?back:""));loggedIn=cb.type=="oauth"}
+}catch(e){toast(authMessage(e))}
+await refreshAuth();
+// The login is not shown on the public page: the owner opens /modifica (or /?edit) to sign in.
+if(new URLSearchParams(location.search).has("edit")){history.replaceState(null,"",location.pathname+location.hash);if(!editor)showLogin();else{edit=true;render()}}
+if(loggedIn){if(editor){edit=true;render();toast("You're logged in: editing is on")}else toast("This Google account can't edit the portfolio.")}
+A.onAuthChange(()=>refreshAuth());
+</script>
+</body>
+</html>
